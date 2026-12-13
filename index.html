@@ -1,0 +1,2744 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smash Brothers League — Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Russo+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #090b10;
+      --bg-surface: #121622;
+      --bg-card: rgba(22, 27, 40, 0.88);
+      --bg-card-hover: rgba(30, 37, 54, 0.96);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --accent-red: #ff3b30;
+      --accent-orange: #ff9500;
+      --accent-blue: #0a84ff;
+      --accent-cyan: #32ade6;
+      --accent-green: #30d158;
+      --gold: #ffd700;
+      --silver: #c0c0c0;
+      --bronze: #cd7f32;
+      --text-main: #f5f7fa;
+      --text-muted: #8e96aa;
+      --gradient-smash: linear-gradient(135deg, #ff3b30 0%, #ff9500 100%);
+      --gradient-vs: linear-gradient(135deg, #ff3b30 0%, #0a84ff 100%);
+      --gradient-random: linear-gradient(135deg, #5e5ce6 0%, #0a84ff 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 59, 48, 0.13) 0%, transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(10, 132, 255, 0.13) 0%, transparent 42%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 64px;
+      overflow-x: hidden;
+    }
+
+    #smash-league-app {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 24px 18px;
+    }
+
+    /* HEADER */
+    .league-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .league-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 59, 48, 0.14);
+      border: 1px solid rgba(255, 59, 48, 0.35);
+      color: #ff7369;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .league-title {
+      font-family: 'Russo One', sans-serif;
+      font-size: clamp(28px, 5vw, 44px);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: linear-gradient(to right, #ffffff 25%, #a5b1c2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .league-title span {
+      background: var(--gradient-smash);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* LOADING */
+    .loading-message {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 80px 20px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--accent-red);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* TABS */
+    .tabs-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .tabs-league {
+      display: inline-flex;
+      background: var(--bg-surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .tab-l {
+      padding: 10px 18px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-l:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-l.active {
+      background: var(--gradient-smash);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(255, 59, 48, 0.35);
+    }
+
+    .page-l {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .page-l.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CARDS */
+    .card-l {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .card-title {
+      font-family: 'Russo One', sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-transform: uppercase;
+    }
+
+    /* PODIUM TOP 3 */
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .podium-grid {
+        grid-template-columns: 1fr;
+      }
+      .podium-card.rank-1 {
+        order: -1;
+      }
+    }
+
+    .podium-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .podium-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .podium-card.rank-1 {
+      border-color: rgba(255, 215, 0, 0.45);
+      background: linear-gradient(180deg, rgba(255, 215, 0, 0.12) 0%, var(--bg-card) 100%);
+      padding-top: 26px;
+      padding-bottom: 24px;
+      box-shadow: 0 10px 28px rgba(255, 215, 0, 0.12);
+    }
+
+    .podium-card.rank-2 {
+      border-color: rgba(192, 192, 192, 0.35);
+      background: linear-gradient(180deg, rgba(192, 192, 192, 0.08) 0%, var(--bg-card) 100%);
+    }
+
+    .podium-card.rank-3 {
+      border-color: rgba(205, 127, 50, 0.35);
+      background: linear-gradient(180deg, rgba(205, 127, 50, 0.08) 0%, var(--bg-card) 100%);
+    }
+
+    .podium-crown {
+      font-size: 24px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .podium-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Russo One', sans-serif;
+      font-size: 22px;
+      color: var(--text-main);
+      border: 3px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .rank-1 .podium-avatar {
+      width: 84px;
+      height: 84px;
+      border-color: var(--gold);
+    }
+
+    .rank-2 .podium-avatar {
+      border-color: var(--silver);
+    }
+
+    .rank-3 .podium-avatar {
+      border-color: var(--bronze);
+    }
+
+    .podium-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .podium-name {
+      font-weight: 800;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .podium-elo {
+      font-family: 'Russo One', sans-serif;
+      font-size: 20px;
+      color: var(--accent-orange);
+      margin-bottom: 6px;
+    }
+
+    .rank-1 .podium-elo {
+      color: var(--gold);
+      font-size: 24px;
+    }
+
+    .podium-record {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* LEADERBOARD TABLE */
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .rank-table th {
+      text-align: left;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    .rank-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    .rank-table tbody tr {
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+
+    .rank-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .rank-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rank-num {
+      font-family: 'Russo One', sans-serif;
+      font-size: 15px;
+      color: var(--text-muted);
+      width: 40px;
+    }
+
+    .rank-num.top-1 { color: var(--gold); }
+    .rank-num.top-2 { color: var(--silver); }
+    .rank-num.top-3 { color: var(--bronze); }
+
+    .player-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar-sm {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2c354d, #1a2030);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-sm img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .elo-badge {
+      background: rgba(10, 132, 255, 0.15);
+      border: 1px solid rgba(10, 132, 255, 0.35);
+      color: #5ac8fa;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      display: inline-block;
+    }
+
+    .winrate-bar-wrap {
+      width: 92px;
+      background: rgba(255, 255, 255, 0.08);
+      height: 6px;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .winrate-bar-fill {
+      height: 100%;
+      background: var(--accent-green);
+      border-radius: 99px;
+    }
+
+    .trend-up { color: var(--accent-green); font-weight: 700; font-size: 13px; }
+    .trend-down { color: var(--accent-red); font-weight: 700; font-size: 13px; }
+    .trend-flat { color: var(--text-muted); font-size: 13px; }
+
+    /* VS ARENA */
+    .vs-arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 780px) {
+      .vs-arena {
+        grid-template-columns: 1fr;
+      }
+      .vs-center-badge {
+        margin: 0 auto;
+      }
+    }
+
+    .fighter-corner {
+      background: rgba(12, 15, 24, 0.72);
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .fighter-corner.p1 {
+      border-top: 3px solid var(--accent-red);
+    }
+
+    .fighter-corner.p2 {
+      border-top: 3px solid var(--accent-blue);
+    }
+
+    .corner-label {
+      font-family: 'Russo One', sans-serif;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .p1 .corner-label { color: #ff6b63; }
+    .p2 .corner-label { color: #5ac8fa; }
+
+    .vs-center-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vs-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--gradient-vs);
+      font-family: 'Russo One', sans-serif;
+      font-size: 20px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 25px rgba(255, 59, 48, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .char-picker-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .char-picker-row .dropdown-container {
+      flex: 1;
+    }
+
+    .btn-random-char {
+      background: var(--gradient-random);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 13px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 4px 14px rgba(94, 92, 230, 0.35);
+      min-height: 46px;
+    }
+
+    .btn-random-char:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 6px 18px rgba(94, 92, 230, 0.5);
+    }
+
+    .btn-random-char:active {
+      transform: scale(0.96);
+    }
+
+    .btn-random-char.spinning .dice-icon {
+      display: inline-block;
+      animation: diceSpin 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes diceSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(190deg) scale(1.28); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 0 3px rgba(255, 149, 0, 0.15);
+    }
+
+    /* STOCK SELECTOR */
+    .stock-selector {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stock-btn {
+      flex: 1;
+      padding: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-family: 'Russo One', sans-serif;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .stock-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .stock-btn.active {
+      background: var(--gradient-smash);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(255, 59, 48, 0.3);
+    }
+
+    /* DROPDOWNS */
+    .dropdown-container {
+      position: relative;
+    }
+
+    .dropdown-input {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 46px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .dropdown-input:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .dropdown-placeholder {
+      color: var(--text-muted);
+    }
+
+    .dropdown-selected-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .dropdown-list {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #171c2b;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      max-height: 280px;
+      overflow-y: auto;
+      display: none;
+      z-index: 1000;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .dropdown-list.show {
+      display: block;
+    }
+
+    .dropdown-search-wrap {
+      position: sticky;
+      top: 0;
+      background: #171c2b;
+      padding: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 2;
+    }
+
+    .dropdown-search {
+      width: 100%;
+      padding: 8px 12px !important;
+      font-size: 13px !important;
+      background: #0d1019 !important;
+    }
+
+    .dropdown-list-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      transition: background 0.15s;
+    }
+
+    .dropdown-list-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* BUTTONS */
+    .btn-smash {
+      background: var(--gradient-smash);
+      color: #fff;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: 'Russo One', sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 6px 20px rgba(255, 59, 48, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-smash:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(255, 59, 48, 0.5);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      padding: 9px 16px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-undo {
+      background: rgba(255, 149, 0, 0.14);
+      color: #ffad33;
+      border: 1px solid rgba(255, 149, 0, 0.38);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-undo:hover:not(:disabled) {
+      background: rgba(255, 149, 0, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .btn-undo:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-delete {
+      background: rgba(255, 59, 48, 0.12);
+      color: #ff6b63;
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 59, 48, 0.25);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: var(--accent-red);
+      color: #fff;
+    }
+
+    /* HISTORIQUE TOOLBAR */
+    .history-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    /* MATCH CARDS */
+    .match-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .match-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .match-tag {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .match-players {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .match-players {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .match-side {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid transparent;
+    }
+
+    .match-side.right {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+
+    @media (max-width: 640px) {
+      .match-side, .match-side.right {
+        flex-direction: row;
+        text-align: left;
+      }
+    }
+
+    .match-side.winner {
+      background: linear-gradient(90deg, rgba(48, 209, 88, 0.12) 0%, rgba(0, 0, 0, 0.2) 100%);
+      border-color: rgba(48, 209, 88, 0.35);
+    }
+
+    .match-side.right.winner {
+      background: linear-gradient(-90deg, rgba(48, 209, 88, 0.12) 0%, rgba(0, 0, 0, 0.2) 100%);
+    }
+
+    .match-char-icon {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .char-fallback-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Russo One', sans-serif;
+      font-size: 13px;
+      color: var(--accent-orange);
+      flex-shrink: 0;
+    }
+
+    .match-details {
+      flex: 1;
+    }
+
+    .player-name {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 2px;
+    }
+
+    .match-winner-text { color: var(--accent-green); }
+    .match-loser-text { color: var(--text-muted); }
+
+    .char-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .match-score-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .score-pill {
+      font-family: 'Russo One', sans-serif;
+      font-size: 24px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .score-pill.win {
+      color: var(--accent-green);
+      border-color: rgba(48, 209, 88, 0.4);
+    }
+
+    .score-pill.lose {
+      color: var(--text-muted);
+    }
+
+    .elo-delta {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 4px;
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .elo-gain { background: rgba(48, 209, 88, 0.15); color: var(--accent-green); }
+    .elo-loss { background: rgba(255, 59, 48, 0.15); color: #ff6b63; }
+
+    /* PLAYERS GRID */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 18px;
+    }
+
+    .player-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .player-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 149, 0, 0.4);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .player-card-avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2b3348, #161b28);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Russo One', sans-serif;
+      font-size: 24px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .player-card-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .player-card-name {
+      font-weight: 800;
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .player-card-elo {
+      font-family: 'Russo One', sans-serif;
+      font-size: 15px;
+      color: var(--accent-cyan);
+      margin-bottom: 4px;
+    }
+
+    .player-card-stats {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .player-card-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .btn-photo {
+      background: rgba(10, 132, 255, 0.14);
+      color: #5ac8fa;
+      padding: 6px 11px;
+      border: 1px solid rgba(10, 132, 255, 0.32);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-photo:hover {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+
+    .avatar-upload-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--gradient-smash);
+      color: #fff;
+      border: 2px solid var(--bg-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+      transition: transform 0.18s ease;
+    }
+
+    .avatar-upload-badge:hover {
+      transform: scale(1.1);
+    }
+
+    .tie-pill {
+      display: inline-block;
+      margin-left: 5px;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 149, 0, 0.16);
+      color: #ffad33;
+      border: 1px solid rgba(255, 149, 0, 0.32);
+      vertical-align: middle;
+    }
+
+    .podium-rank-tag {
+      font-family: 'Russo One', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .char-manager-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 14px;
+    }
+
+    .char-manager-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .char-manager-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .char-manager-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    /* PLAYER PROFILE */
+    .profile-banner {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .profile-avatar-lg {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      border: 3px solid var(--accent-orange);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Russo One', sans-serif;
+      font-size: 36px;
+      overflow: hidden;
+    }
+
+    .profile-avatar-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-title-block h2 {
+      font-family: 'Russo One', sans-serif;
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    .profile-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-box {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .kpi-value {
+      font-family: 'Russo One', sans-serif;
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .profile-char-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+
+    .profile-char-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 600;
+    }
+
+    .elo-chart-box {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    /* SYNC STATUS */
+    .sync-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 22px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .sync-local .sync-dot {
+      background: var(--accent-orange);
+      box-shadow: 0 0 8px var(--accent-orange);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 48px 20px;
+      font-size: 15px;
+    }
+
+    /* TOAST & CONFIRM MODAL */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1b2132;
+      color: #fff;
+      border: 1px solid var(--accent-green);
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      z-index: 9999;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      max-width: calc(100vw - 48px);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.error {
+      border-color: var(--accent-red);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #161b29;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-title {
+      font-family: 'Russo One', sans-serif;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="smash-league-app">
+  <header class="league-header">
+    <div class="league-badge">⚔️ Competitive Arena</div>
+    <h1 class="league-title">Smash Brothers <span>League</span></h1>
+  </header>
+
+  <div id="loading-container" class="loading-message">
+    <div class="spinner"></div>
+    <span>Connexion à l'arène en cours...</span>
+  </div>
+
+  <div id="main-app" style="display:none;">
+    <div class="tabs-wrapper">
+      <nav class="tabs-league">
+        <button class="tab-l active" data-tab="classement" onclick="switchSmashTab('classement')">🏆 Classement</button>
+        <button class="tab-l" data-tab="match" onclick="switchSmashTab('match')">⚔️ Nouveau Match</button>
+        <button class="tab-l" data-tab="historique" onclick="switchSmashTab('historique')">📜 Historique</button>
+        <button class="tab-l" data-tab="joueurs" onclick="switchSmashTab('joueurs')">👥 Joueurs</button>
+      </nav>
+    </div>
+
+    <!-- CLASSEMENT -->
+    <div id="p-classement" class="page-l active">
+      <div id="podium-container" class="podium-grid"></div>
+
+      <div class="card-l" style="padding:0; overflow-x:auto;">
+        <table class="rank-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Joueur</th>
+              <th>ELO</th>
+              <th>Bilan</th>
+              <th>Winrate</th>
+              <th>Dernier Δ</th>
+            </tr>
+          </thead>
+          <tbody id="smash-leaderboard"></tbody>
+        </table>
+      </div>
+      <div style="text-align:center;"><div class="sync-status" id="sync-status-classement"></div></div>
+    </div>
+
+    <!-- NOUVEAU MATCH -->
+    <div id="p-match" class="page-l">
+      <div class="card-l">
+        <div class="card-title">⚔️ Enregistrer un affrontement</div>
+
+        <div class="vs-arena">
+          <!-- JOUEUR 1 -->
+          <div class="fighter-corner p1">
+            <div class="corner-label">
+              <span>Player 1</span>
+              <span>🔴</span>
+            </div>
+
+            <div class="field-group">
+              <label>Combattant</label>
+              <div class="dropdown-container">
+                <div class="dropdown-input" id="btn-p1" onclick="toggleDropdown('p1')">
+                  <span class="dropdown-placeholder">Choisir un joueur...</span>
+                </div>
+                <div class="dropdown-list" id="dropdown-p1"></div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Personnage</label>
+              <div class="char-picker-row">
+                <div class="dropdown-container">
+                  <div class="dropdown-input" id="btn-c1" onclick="toggleDropdown('c1')">
+                    <span class="dropdown-placeholder">Choisir un perso...</span>
+                  </div>
+                  <div class="dropdown-list" id="dropdown-c1"></div>
+                </div>
+                <button type="button" id="btn-random-c1" class="btn-random-char" title="Choisir un personnage aléatoire pour Joueur 1" onclick="pickRandomCharacter('c1')">
+                  <span class="dice-icon">🎲</span>
+                  <span>Random</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-group" style="margin-bottom:0;">
+              <label>Stocks restantes</label>
+              <input type="hidden" id="s-v1" value="3">
+              <div class="stock-selector" id="stocks-p1">
+                <button type="button" class="stock-btn" onclick="setStocks(1, 0)">0</button>
+                <button type="button" class="stock-btn" onclick="setStocks(1, 1)">1</button>
+                <button type="button" class="stock-btn" onclick="setStocks(1, 2)">2</button>
+                <button type="button" class="stock-btn active" onclick="setStocks(1, 3)">3</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VS BADGE -->
+          <div class="vs-center-badge">
+            <div class="vs-circle">VS</div>
+          </div>
+
+          <!-- JOUEUR 2 -->
+          <div class="fighter-corner p2">
+            <div class="corner-label">
+              <span>Player 2</span>
+              <span>🔵</span>
+            </div>
+
+            <div class="field-group">
+              <label>Combattant</label>
+              <div class="dropdown-container">
+                <div class="dropdown-input" id="btn-p2" onclick="toggleDropdown('p2')">
+                  <span class="dropdown-placeholder">Choisir un joueur...</span>
+                </div>
+                <div class="dropdown-list" id="dropdown-p2"></div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Personnage</label>
+              <div class="char-picker-row">
+                <div class="dropdown-container">
+                  <div class="dropdown-input" id="btn-c2" onclick="toggleDropdown('c2')">
+                    <span class="dropdown-placeholder">Choisir un perso...</span>
+                  </div>
+                  <div class="dropdown-list" id="dropdown-c2"></div>
+                </div>
+                <button type="button" id="btn-random-c2" class="btn-random-char" title="Choisir un personnage aléatoire pour Joueur 2" onclick="pickRandomCharacter('c2')">
+                  <span class="dice-icon">🎲</span>
+                  <span>Random</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-group" style="margin-bottom:0;">
+              <label>Stocks restantes</label>
+              <input type="hidden" id="s-v2" value="0">
+              <div class="stock-selector" id="stocks-p2">
+                <button type="button" class="stock-btn active" onclick="setStocks(2, 0)">0</button>
+                <button type="button" class="stock-btn" onclick="setStocks(2, 1)">1</button>
+                <button type="button" class="stock-btn" onclick="setStocks(2, 2)">2</button>
+                <button type="button" class="stock-btn" onclick="setStocks(2, 3)">3</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-smash btn-full" onclick="saveSmashMatch()">🔥 Valider le résultat du match</button>
+      </div>
+      <div style="text-align:center;"><div class="sync-status" id="sync-status-match"></div></div>
+    </div>
+
+    <!-- HISTORIQUE -->
+    <div id="p-historique" class="page-l">
+      <div class="history-toolbar">
+        <div class="card-title" style="margin-bottom:0;">📜 Derniers affrontements</div>
+        <button type="button" id="btn-undo-last-match" class="btn-undo" onclick="requestUndoLastMatch()" disabled>
+          ↩️ Annuler le dernier match
+        </button>
+      </div>
+      <div id="matches-list"></div>
+      <div style="text-align:center;"><div class="sync-status" id="sync-status-historique"></div></div>
+    </div>
+
+    <!-- ONGLET JOUEURS -->
+    <div id="p-joueurs" class="page-l">
+      <div id="add-player-card" class="card-l">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+          <div class="card-title" style="margin-bottom:0;">➕ Recruter un nouveau joueur</div>
+          <button type="button" class="btn-secondary" onclick="openCharImageManager()">🖼️ Images Personnages</button>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <input type="text" id="new-player-name" style="flex:1; min-width:200px;" placeholder="Pseudo du joueur (ex: Antho, Manon...)" onkeypress="if(event.key==='Enter') addNewPlayer()">
+          <button class="btn-smash" onclick="addNewPlayer()">Ajouter à la ligue</button>
+        </div>
+      </div>
+      <div id="player-list-grid" class="players-grid"></div>
+      <div style="text-align:center;"><div class="sync-status" id="sync-status-joueurs"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- INPUTS FICHIERS CACHÉS POUR UPLOAD D'IMAGES -->
+<input type="file" id="player-avatar-file-input" accept="image/*" style="display:none;" onchange="handlePlayerAvatarFileChange(event)">
+<input type="file" id="char-sprite-file-input" accept="image/*" style="display:none;" onchange="handleCharSpriteFileChange(event)">
+
+<!-- MODAL GESTIONNAIRE D'IMAGES PERSONNAGES -->
+<div id="char-images-modal" class="modal-backdrop" onclick="if(event.target === this) closeCharImageManager()">
+  <div class="modal-box" style="max-width: 680px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+      <div class="modal-title" style="margin-bottom:0;">🖼️ Personnaliser les icônes des personnages</div>
+      <button type="button" class="btn-secondary" style="padding:6px 12px;" onclick="closeCharImageManager()">✕</button>
+    </div>
+    <div class="modal-desc" style="margin-bottom:12px;">
+      Remplace l'icône de n'importe quel combattant depuis ton appareil. Les images sont automatiquement optimisées et synchronisées pour toute la ligue.
+    </div>
+    <input type="text" id="char-manager-search" placeholder="🔍 Filtrer un personnage..." oninput="renderCharManagerList(this.value)">
+    <div id="char-manager-list" class="char-manager-grid"></div>
+  </div>
+</div>
+
+<!-- MODAL DE CONFIRMATION -->
+<div id="confirm-modal" class="modal-backdrop" onclick="if(event.target === this) closeConfirmModal()">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title">Confirmation</div>
+    <div class="modal-desc" id="modal-desc"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" onclick="closeConfirmModal()">Annuler</button>
+      <button type="button" class="btn-smash" style="padding:10px 18px; font-size:13px;" id="modal-confirm-btn">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+  // Correspondance complète des personnages vers les fichiers présents dans img/
+  const characterImageMap = {
+    'Banjo & Kazooie': 'banjokazooie.png',
+    'Bayonetta': 'bayonetta.png',
+    'Bowser': 'bowser.png',
+    'Bowser Jr.': 'bowser_jr.png',
+    'Byleth': 'byleth.png',
+    'Captain Falcon': 'captainfalcon.png',
+    'Chrom': 'chrom.png',
+    'Cloud': 'cloud.png',
+    'Corrin': 'corrin.png',
+    'Daisy': 'daisy.png',
+    'Dark Pit': 'darkpit.png',
+    'Dark Samus': 'darksamus.png',
+    'Diddy Kong': 'diddykong.png',
+    'Donkey Kong': 'donkeykong.png',
+    'Hero': 'dqhero.png',
+    'Dr. Mario': 'drmario.png',
+    'Duck Hunt': 'duckhunt.png',
+    'Falco': 'falco.png',
+    'Fox': 'fox.png',
+    'Ganondorf': 'ganondorf.png',
+    'Felinferno': 'gaogaen.png',
+    'Greninja': 'greninja.png',
+    'Pyra / Mythra': 'homura.png',
+    'Ice Climbers': 'iceclimbers.png',
+    'Ike': 'ike.png',
+    'Inkling': 'inkling.png',
+    'Marie': 'isabelle.png',
+    'Jigglypuff': 'jigglypuff.png',
+    'Joker': 'joker.png',
+    'Kazuya': 'kazuya.png',
+    'Ken': 'ken.png',
+    'King Dedede': 'kingdedede.png',
+    'King K. Rool': 'kingkrool.png',
+    'Kirby': 'kirby.png',
+    'Link': 'link.png',
+    'Little Mac': 'little_mac.png',
+    'Lucario': 'lucario.png',
+    'Lucas': 'lucas.png',
+    'Lucina': 'lucina.png',
+    'Luigi': 'luigi.png',
+    'Mario': 'mario.png',
+    'Marth': 'marth.png',
+    'Mega Man': 'megaman.png',
+    'Meta Knight': 'metaknight.png',
+    'Mewtwo': 'mewtwo.png',
+    'Mii Brawler': 'miifighter.png',
+    'Mii Gunner': 'miifighter.png',
+    'Mii Swordfighter': 'miifighter.png',
+    'Min Min': 'minmin.png',
+    'Mr. Game & Watch': 'mrgameandwatch.png',
+    'Ness': 'ness.png',
+    'Olimar': 'olimar.png',
+    'Piranha Plant': 'packunflower.png',
+    'Pac-Man': 'pacman.png',
+    'Palutena': 'palutena.png',
+    'Peach': 'peach.png',
+    'Pichu': 'pichu.png',
+    'Pikachu': 'pikachu.png',
+    'Pit': 'pit.png',
+    'Dresseur Pokemon': 'pokemontrainer.png',
+    'Richter': 'richter.png',
+    'Ridley': 'ridley.png',
+    'ROB': 'rob.png',
+    'Robin': 'robin.png',
+    'Harmony': 'rosalinaandluma.png',
+    'Roy': 'roy.png',
+    'Ryu': 'ryu.png',
+    'Samus': 'samus.png',
+    'Sephiroth': 'sephiroth.png',
+    'Sheik': 'sheik.png',
+    'Shulk': 'shulk.png',
+    'Simon': 'simon.png',
+    'Snake': 'snake.png',
+    'Sonic': 'sonic.png',
+    'Sora': 'sora.png',
+    'Steve': 'steve.png',
+    'Terry': 'terry.png',
+    'Toon Link': 'toonlink.png',
+    'Villager': 'villager.png',
+    'Wario': 'wario.png',
+    'Wii Fit Trainer': 'wiifittrainer.png',
+    'Wolf': 'wolf.png',
+    'Yoshi': 'yoshi.png',
+    'Young Link': 'younglink.png',
+    'Zelda': 'zelda.png',
+    'Zero Suit Samus': 'zerosuitsamus.png'
+  };
+
+  // Avatars joueurs présents dans img/joueurs/ (antho, eric, huet, manon, qlexis, tom, zak)
+  const playerImageMap = {
+    'antho': 'img/joueurs/antho.png',
+    'eric': 'img/joueurs/eric.png',
+    'huet': 'img/joueurs/huet.png',
+    'manon': 'img/joueurs/manon.png',
+    'qlexis': 'img/joueurs/qlexis.png',
+    'tom': 'img/joueurs/tom.png',
+    'zak': 'img/joueurs/zak.png'
+  };
+
+  const smashCharacters = Object.keys(characterImageMap).sort();
+
+  let smashState = {
+    players: {},
+    matches: [],
+    customImages: { players: {}, chars: {} }
+  };
+
+  let pendingAvatarPlayerName = null;
+  let pendingSpriteCharName = null;
+
+  function ensureCustomImagesStore() {
+    if (!smashState.customImages || typeof smashState.customImages !== 'object') {
+      smashState.customImages = { players: {}, chars: {} };
+    }
+    if (!smashState.customImages.players || typeof smashState.customImages.players !== 'object') {
+      smashState.customImages.players = {};
+    }
+    if (!smashState.customImages.chars || typeof smashState.customImages.chars !== 'object') {
+      smashState.customImages.chars = {};
+    }
+  }
+
+  function getCharImagePath(charName) {
+    if (!charName) return '';
+    ensureCustomImagesStore();
+    if (smashState.customImages.chars[charName]) {
+      return smashState.customImages.chars[charName];
+    }
+    if (characterImageMap[charName]) {
+      return `img/${characterImageMap[charName]}`;
+    }
+    const slug = charName.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return `img/${slug}.png`;
+  }
+
+  function getCharCode(charName) {
+    return (charName || '??').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || '??';
+  }
+
+  function getCharIconHtml(charName, size = 32) {
+    const label = (charName || '?').replace(/"/g, '&quot;');
+    const svgFallback = `
+      <svg class="char-fallback-svg" width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true" style="display:none; border-radius:9px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); flex-shrink:0;">
+        <defs>
+          <linearGradient id="cbGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff3b30" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#ff9500" stop-opacity="0.28"/>
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="34" height="34" rx="8" fill="url(#cbGrad)"/>
+        <text x="18" y="22" text-anchor="middle" fill="#ffad33" font-family="Russo One, Inter, sans-serif" font-size="12" font-weight="700">${getCharCode(charName)}</text>
+      </svg>
+    `;
+    return `
+      <span style="display:inline-flex; align-items:center; justify-content:center; width:${size}px; height:${size}px; flex-shrink:0;">
+        <img src="${getCharImagePath(charName)}" alt="${label}"
+             style="width:${size}px; height:${size}px; object-fit:contain;"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+        ${svgFallback}
+      </span>
+    `;
+  }
+
+  function getPlayerImagePath(name) {
+    ensureCustomImagesStore();
+    if (smashState.players && smashState.players[name] && smashState.players[name].customAvatar) {
+      return smashState.players[name].customAvatar;
+    }
+    if (smashState.customImages.players[name]) {
+      return smashState.customImages.players[name];
+    }
+    const cleanName = (name || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]/g, '');
+    return playerImageMap[cleanName] || `img/joueurs/${cleanName}.png`;
+  }
+
+  function hasCustomPlayerAvatar(name) {
+    ensureCustomImagesStore();
+    return Boolean(
+      (smashState.players && smashState.players[name] && smashState.players[name].customAvatar) ||
+      smashState.customImages.players[name]
+    );
+  }
+
+  function hasCustomCharImage(charName) {
+    ensureCustomImagesStore();
+    return Boolean(smashState.customImages.chars[charName]);
+  }
+
+  // Redimensionne et compresse une image locale via un <canvas> offscreen
+  function compressImageFile(file, maxSize = 256, outputMime = 'image/webp', quality = 0.85) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith('image/')) {
+        return reject(new Error('Fichier image invalide'));
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            }
+          } else if (height > maxSize) {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+
+          let dataUrl = canvas.toDataURL(outputMime, quality);
+          if (!dataUrl.startsWith(`data:${outputMime}`)) {
+            dataUrl = canvas.toDataURL('image/png');
+          }
+          resolve(dataUrl);
+        };
+        img.onerror = () => reject(new Error('Impossible de lire cette image'));
+        img.src = e.target.result;
+      };
+      reader.onerror = () => reject(new Error('Erreur de lecture du fichier'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function triggerPlayerAvatarUpload(playerName) {
+    pendingAvatarPlayerName = playerName;
+    const input = document.getElementById('player-avatar-file-input');
+    input.value = '';
+    input.click();
+  }
+
+  async function handlePlayerAvatarFileChange(event) {
+    const file = event.target.files && event.target.files[0];
+    const targetName = pendingAvatarPlayerName;
+    if (!file || !targetName || !smashState.players[targetName]) return;
+
+    try {
+      const compressedDataUrl = await compressImageFile(file, 256, 'image/webp', 0.85);
+      ensureCustomImagesStore();
+      smashState.players[targetName].customAvatar = compressedDataUrl;
+      smashState.customImages.players[targetName] = compressedDataUrl;
+      saveSmashData();
+      showToast(`📸 Avatar mis à jour pour ${targetName} !`);
+
+      const profileTitle = document.querySelector('.profile-title-block h2');
+      if (profileTitle && profileTitle.textContent === targetName) {
+        openPlayerProfile(targetName);
+      }
+    } catch (err) {
+      showToast(err.message || 'Erreur lors du traitement de l\'image', true);
+    } finally {
+      pendingAvatarPlayerName = null;
+    }
+  }
+
+  function resetPlayerAvatar(playerName) {
+    if (!smashState.players[playerName]) return;
+    ensureCustomImagesStore();
+    delete smashState.players[playerName].customAvatar;
+    delete smashState.customImages.players[playerName];
+    saveSmashData();
+    showToast(`↩️ Avatar par défaut restauré pour ${playerName}`);
+
+    const profileTitle = document.querySelector('.profile-title-block h2');
+    if (profileTitle && profileTitle.textContent === playerName) {
+      openPlayerProfile(playerName);
+    }
+  }
+
+  function openCharImageManager() {
+    document.getElementById('char-manager-search').value = '';
+    renderCharManagerList('');
+    document.getElementById('char-images-modal').classList.add('show');
+  }
+
+  function closeCharImageManager() {
+    document.getElementById('char-images-modal').classList.remove('show');
+  }
+
+  function renderCharManagerList(filter = '') {
+    const container = document.getElementById('char-manager-list');
+    const list = smashCharacters.filter(c => c.toLowerCase().includes(filter.toLowerCase()));
+
+    container.innerHTML = list.map(charName => {
+      const escaped = charName.replace(/'/g, "\\'");
+      const isCustom = hasCustomCharImage(charName);
+      return `
+        <div class="char-manager-item" style="${isCustom ? 'border-color: rgba(10, 132, 255, 0.45);' : ''}">
+          <div class="char-manager-info">
+            ${getCharIconHtml(charName, 30)}
+            <span class="char-manager-name" title="${charName}">${charName}</span>
+          </div>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            <button type="button" class="btn-photo" style="padding:4px 8px; font-size:11px;" title="Changer l'image" onclick="triggerCharSpriteUpload('${escaped}')">📷</button>
+            ${isCustom ? `<button type="button" class="btn-delete" style="padding:4px 7px; font-size:11px;" title="Réinitialiser" onclick="resetCharSprite('${escaped}')">↺</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function triggerCharSpriteUpload(charName) {
+    pendingSpriteCharName = charName;
+    const input = document.getElementById('char-sprite-file-input');
+    input.value = '';
+    input.click();
+  }
+
+  async function handleCharSpriteFileChange(event) {
+    const file = event.target.files && event.target.files[0];
+    const targetChar = pendingSpriteCharName;
+    if (!file || !targetChar) return;
+
+    try {
+      const compressedDataUrl = await compressImageFile(file, 128, 'image/png', 0.9);
+      ensureCustomImagesStore();
+      smashState.customImages.chars[targetChar] = compressedDataUrl;
+      saveSmashData();
+      renderCharManagerList(document.getElementById('char-manager-search').value || '');
+      showToast(`🖼️ Icône mise à jour pour ${targetChar} !`);
+    } catch (err) {
+      showToast(err.message || 'Erreur lors du traitement de l\'icône', true);
+    } finally {
+      pendingSpriteCharName = null;
+    }
+  }
+
+  function resetCharSprite(charName) {
+    ensureCustomImagesStore();
+    delete smashState.customImages.chars[charName];
+    saveSmashData();
+    renderCharManagerList(document.getElementById('char-manager-search').value || '');
+    showToast(`↩️ Icône par défaut restaurée pour ${charName}`);
+  }
+
+  function getPlayerAvatarHtml(name, className = 'avatar-sm') {
+    const cleanAlt = (name || 'Joueur').replace(/"/g, '&quot;');
+    const initials = (name || '??').slice(0, 2).toUpperCase();
+    return `
+      <div class="${className}">
+        <img src="${getPlayerImagePath(name)}" alt="${cleanAlt}"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">${initials}</span>
+      </div>
+    `;
+  }
+
+  function showToast(message, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = `toast show ${isError ? 'error' : ''}`;
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3200);
+  }
+
+  let pendingConfirmCallback = null;
+
+  function openConfirmModal(title, desc, onConfirm) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-desc').textContent = desc;
+    pendingConfirmCallback = onConfirm;
+    document.getElementById('confirm-modal').classList.add('show');
+  }
+
+  function closeConfirmModal() {
+    document.getElementById('confirm-modal').classList.remove('show');
+    pendingConfirmCallback = null;
+  }
+
+  document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+    const cb = pendingConfirmCallback;
+    closeConfirmModal();
+    if (typeof cb === 'function') cb();
+  });
+
+  // Configuration Firebase existante + secours en mémoire si hors ligne / aperçu isolé
+  const firebaseConfig = {
+    apiKey: "AIzaSyAvs_eAQmvgcwtXbqZqlXqNQzi7aP0GE9I",
+    authDomain: "smashbrothers-5359e.firebaseapp.com",
+    databaseURL: "https://smashbrothers-5359e-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "smashbrothers-5359e",
+    storageBucket: "smashbrothers-5359e.firebasestorage.app",
+    messagingSenderId: "593747270233",
+    appId: "1:593747270233:web:42407d8900ca6e5c20ef48"
+  };
+
+  let database = null;
+  let dbRef = null;
+  let isOnlineSync = false;
+
+  try {
+    firebase.initializeApp(firebaseConfig);
+    database = firebase.database();
+    dbRef = database.ref('smashLeague');
+  } catch (err) {
+    console.warn('Initialisation Firebase impossible, passage en mode mémoire:', err);
+  }
+
+  let selectedPlayer1 = '';
+  let selectedPlayer2 = '';
+  let selectedChar1 = '';
+  let selectedChar2 = '';
+
+  function createFallbackDemoState() {
+    return {
+      players: {
+        'Antho': { name: 'Antho', elo: 1032, wins: 2, losses: 1, history: [1000, 1016, 1000, 1032] },
+        'Manon': { name: 'Manon', elo: 1016, wins: 1, losses: 1, history: [1000, 1016] },
+        'Tom': { name: 'Tom', elo: 984, wins: 1, losses: 2, history: [1000, 984, 1000, 984] },
+        'Zak': { name: 'Zak', elo: 968, wins: 0, losses: 1, history: [1000, 968] }
+      },
+      matches: [
+        {
+          date: '12/12/2026 20:15',
+          player1: 'Antho',
+          player2: 'Tom',
+          char1: 'Mario',
+          char2: 'Fox',
+          stocks1: 3,
+          stocks2: 1,
+          eloChange1: 16,
+          eloChange2: -16,
+          winner: 'Antho'
+        },
+        {
+          date: '12/12/2026 20:42',
+          player1: 'Manon',
+          player2: 'Zak',
+          char1: 'Link',
+          char2: 'Captain Falcon',
+          stocks1: 2,
+          stocks2: 0,
+          eloChange1: 16,
+          eloChange2: -16,
+          winner: 'Manon'
+        },
+        {
+          date: '13/12/2026 11:10',
+          player1: 'Tom',
+          player2: 'Antho',
+          char1: 'Joker',
+          char2: 'Cloud',
+          stocks1: 3,
+          stocks2: 2,
+          eloChange1: 16,
+          eloChange2: -16,
+          winner: 'Tom'
+        },
+        {
+          date: '13/12/2026 12:05',
+          player1: 'Antho',
+          player2: 'Tom',
+          char1: 'Mario',
+          char2: 'Joker',
+          stocks1: 3,
+          stocks2: 0,
+          eloChange1: 16,
+          eloChange2: -16,
+          winner: 'Antho'
+        }
+      ]
+    };
+  }
+
+  function updateSyncStatus(online = isOnlineSync) {
+    isOnlineSync = online;
+    document.querySelectorAll('.sync-status').forEach(el => {
+      el.innerHTML = online
+        ? '<span class="sync-dot"></span> Synchronisé en direct avec l\'arène'
+        : '<span class="sync-dot"></span> Mode session active (aperçu)';
+      el.className = `sync-status ${online ? 'sync-online' : 'sync-local'}`;
+    });
+  }
+
+  function showMainApp() {
+    document.getElementById('loading-container').style.display = 'none';
+    document.getElementById('main-app').style.display = 'block';
+  }
+
+  function refreshActiveTab() {
+    const activeTab = document.querySelector('.tab-l.active');
+    if (!activeTab) return;
+    const tabId = activeTab.dataset.tab;
+    if (tabId === 'classement') renderSmashLeaderboard();
+    if (tabId === 'match') setupMatchForm();
+    if (tabId === 'historique') renderMatchHistory();
+    if (tabId === 'joueurs') renderPlayerGrid();
+  }
+
+  function setupFirebaseListener() {
+    if (!dbRef) return;
+    dbRef.on('value', (snapshot) => {
+      const data = snapshot.val();
+      if (data && data.players) {
+        smashState = {
+          players: data.players || {},
+          matches: Array.isArray(data.matches) ? data.matches : Object.values(data.matches || {}),
+          customImages: {
+            players: (data.customImages && data.customImages.players) || {},
+            chars: (data.customImages && data.customImages.chars) || {}
+          }
+        };
+        updateSyncStatus(true);
+        refreshActiveTab();
+      }
+    }, (error) => {
+      console.warn('Listener Firebase en repli local:', error);
+      updateSyncStatus(false);
+    });
+  }
+
+  function switchSmashTab(id) {
+    document.querySelectorAll('.page-l').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-l').forEach(t => t.classList.remove('active'));
+    document.getElementById('p-' + id).classList.add('active');
+    const targetBtn = document.querySelector(`.tab-l[data-tab="${id}"]`);
+    if (targetBtn) targetBtn.classList.add('active');
+
+    if (id === 'classement') renderSmashLeaderboard();
+    if (id === 'match') setupMatchForm();
+    if (id === 'historique') renderMatchHistory();
+    if (id === 'joueurs') renderPlayerGrid();
+  }
+
+  function initializeSmashData() {
+    const applyReadyState = (online) => {
+      showMainApp();
+      updateSyncStatus(online);
+      renderSmashLeaderboard();
+      setupMatchForm();
+      renderMatchHistory();
+      renderPlayerGrid();
+      if (online) setupFirebaseListener();
+    };
+
+    if (!dbRef) {
+      smashState = createFallbackDemoState();
+      applyReadyState(false);
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      if (!smashState.players || Object.keys(smashState.players).length === 0) {
+        smashState = createFallbackDemoState();
+      }
+      applyReadyState(false);
+    }, 2500);
+
+    dbRef.once('value').then((snapshot) => {
+      clearTimeout(timeout);
+      if (snapshot.exists() && snapshot.val() && snapshot.val().players) {
+        const val = snapshot.val();
+        smashState = {
+          players: val.players || {},
+          matches: Array.isArray(val.matches) ? val.matches : Object.values(val.matches || {}),
+          customImages: {
+            players: (val.customImages && val.customImages.players) || {},
+            chars: (val.customImages && val.customImages.chars) || {}
+          }
+        };
+      } else {
+        smashState = createFallbackDemoState();
+        dbRef.set(smashState).catch(() => {});
+      }
+      applyReadyState(true);
+    }).catch((error) => {
+      clearTimeout(timeout);
+      console.warn('Repli sur les données de démonstration:', error);
+      smashState = createFallbackDemoState();
+      applyReadyState(false);
+    });
+  }
+
+  function saveSmashData() {
+    refreshActiveTab();
+    if (!dbRef) return;
+    dbRef.set(smashState).then(() => {
+      updateSyncStatus(true);
+    }).catch((error) => {
+      console.warn('Sauvegarde locale conservée:', error);
+      updateSyncStatus(false);
+    });
+  }
+
+  function setStocks(playerNum, val) {
+    document.getElementById(`s-v${playerNum}`).value = val;
+    const container = document.getElementById(`stocks-p${playerNum}`);
+    container.querySelectorAll('.stock-btn').forEach((btn, idx) => {
+      btn.classList.toggle('active', idx === val);
+    });
+  }
+
+  function setupMatchForm() {
+    const players = Object.keys(smashState.players || {}).sort();
+
+    document.getElementById('dropdown-p1').innerHTML = players.map(p =>
+      `<div class="dropdown-list-item" onclick="selectPlayer('p1', '${p.replace(/'/g, "\\'")}')">
+        ${getPlayerAvatarHtml(p, 'avatar-sm')}
+        <span>${p}</span>
+      </div>`
+    ).join('');
+
+    document.getElementById('dropdown-p2').innerHTML = players.map(p =>
+      `<div class="dropdown-list-item" onclick="selectPlayer('p2', '${p.replace(/'/g, "\\'")}')">
+        ${getPlayerAvatarHtml(p, 'avatar-sm')}
+        <span>${p}</span>
+      </div>`
+    ).join('');
+
+    renderCharDropdown('c1', '');
+    renderCharDropdown('c2', '');
+  }
+
+  function renderCharDropdown(slot, filterText) {
+    const filtered = smashCharacters.filter(c =>
+      c.toLowerCase().includes(filterText.toLowerCase())
+    );
+    const listEl = document.getElementById(`dropdown-${slot}`);
+
+    const searchHtml = `
+      <div class="dropdown-search-wrap" onclick="event.stopPropagation()">
+        <input type="text" class="dropdown-search" placeholder="🔍 Rechercher un personnage..."
+               value="${filterText.replace(/"/g, '&quot;')}"
+               oninput="renderCharDropdown('${slot}', this.value)">
+      </div>
+    `;
+
+    const itemsHtml = filtered.map(c => `
+      <div class="dropdown-list-item" onclick="selectCharacter('${slot}', '${c.replace(/'/g, "\\'")}')">
+        ${getCharIconHtml(c, 32)}
+        <span>${c}</span>
+      </div>
+    `).join('');
+
+    listEl.innerHTML = searchHtml + (itemsHtml || '<div style="padding:12px; color:var(--text-muted); font-size:13px;">Aucun personnage trouvé</div>');
+
+    if (filterText !== '') {
+      const input = listEl.querySelector('.dropdown-search');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(filterText.length, filterText.length);
+      }
+    }
+  }
+
+  function toggleDropdown(type) {
+    const target = document.getElementById(`dropdown-${type}`);
+    const isAlreadyOpen = target.classList.contains('show');
+    closeAllDropdowns();
+    if (!isAlreadyOpen) {
+      target.classList.add('show');
+      const searchInput = target.querySelector('.dropdown-search');
+      if (searchInput) setTimeout(() => searchInput.focus(), 40);
+    }
+  }
+
+  function closeAllDropdowns() {
+    document.querySelectorAll('.dropdown-list').forEach(el => el.classList.remove('show'));
+  }
+
+  function selectPlayer(slot, name) {
+    const btn = document.getElementById(`btn-${slot}`);
+    btn.innerHTML = `
+      <div class="dropdown-selected-content">
+        ${getPlayerAvatarHtml(name, 'avatar-sm')}
+        <span>${name}</span>
+      </div>
+      <span style="color:var(--text-muted); font-size:12px;">▼</span>
+    `;
+    if (slot === 'p1') selectedPlayer1 = name;
+    else selectedPlayer2 = name;
+    closeAllDropdowns();
+  }
+
+  function selectCharacter(charSlot, name) {
+    const btn = document.getElementById(`btn-${charSlot}`);
+    btn.innerHTML = `
+      <div class="dropdown-selected-content">
+        ${getCharIconHtml(name, 32)}
+        <span>${name}</span>
+      </div>
+      <span style="color:var(--text-muted); font-size:12px;">▼</span>
+    `;
+    if (charSlot === 'c1') selectedChar1 = name;
+    else selectedChar2 = name;
+    closeAllDropdowns();
+  }
+
+  // Choix aléatoire d'un personnage avec animation de dé
+  function pickRandomCharacter(charSlot) {
+    const currentVal = charSlot === 'c1' ? selectedChar1 : selectedChar2;
+    const pool = smashCharacters.length > 1
+      ? smashCharacters.filter(c => c !== currentVal)
+      : smashCharacters;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+    const randomBtn = document.getElementById(`btn-random-${charSlot}`);
+    if (randomBtn) {
+      randomBtn.classList.remove('spinning');
+      void randomBtn.offsetWidth;
+      randomBtn.classList.add('spinning');
+      setTimeout(() => randomBtn.classList.remove('spinning'), 460);
+    }
+
+    selectCharacter(charSlot, chosen);
+    const label = charSlot === 'c1' ? 'Joueur 1' : 'Joueur 2';
+    showToast(`🎲 ${label} : ${chosen} !`);
+  }
+
+  function saveSmashMatch() {
+    if (!selectedPlayer1 || !selectedPlayer2) {
+      return showToast('Sélectionne les deux joueurs', true);
+    }
+    if (!selectedChar1 || !selectedChar2) {
+      return showToast('Sélectionne les deux personnages (ou clique sur Random)', true);
+    }
+    if (selectedPlayer1 === selectedPlayer2) {
+      return showToast('Sélectionne deux joueurs différents', true);
+    }
+
+    const v1 = parseInt(document.getElementById('s-v1').value, 10);
+    const v2 = parseInt(document.getElementById('s-v2').value, 10);
+
+    if (Number.isNaN(v1) || Number.isNaN(v2) || v1 === v2) {
+      return showToast('Il faut un gagnant (stocks différentes)', true);
+    }
+
+    const p1 = smashState.players[selectedPlayer1];
+    const p2 = smashState.players[selectedPlayer2];
+    if (!p1 || !p2) {
+      return showToast('Joueur introuvable', true);
+    }
+
+    const K = 32;
+    const expected1 = 1 / (1 + Math.pow(10, (p2.elo - p1.elo) / 400));
+    const actual1 = v1 > v2 ? 1 : 0;
+    const change = Math.round(K * (actual1 - expected1));
+
+    p1.elo += change;
+    p2.elo -= change;
+    if (!Array.isArray(p1.history)) p1.history = [1000];
+    if (!Array.isArray(p2.history)) p2.history = [1000];
+    p1.history.push(p1.elo);
+    p2.history.push(p2.elo);
+
+    if (v1 > v2) {
+      p1.wins = (p1.wins || 0) + 1;
+      p2.losses = (p2.losses || 0) + 1;
+    } else {
+      p2.wins = (p2.wins || 0) + 1;
+      p1.losses = (p1.losses || 0) + 1;
+    }
+
+    if (!Array.isArray(smashState.matches)) smashState.matches = [];
+    const winner = v1 > v2 ? selectedPlayer1 : selectedPlayer2;
+
+    smashState.matches.push({
+      date: new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }),
+      player1: selectedPlayer1,
+      player2: selectedPlayer2,
+      char1: selectedChar1,
+      char2: selectedChar2,
+      stocks1: v1,
+      stocks2: v2,
+      eloChange1: change,
+      eloChange2: -change,
+      winner
+    });
+
+    saveSmashData();
+    showToast(`Match enregistré ! Victoire de ${winner} 🏆`);
+
+    selectedPlayer1 = '';
+    selectedPlayer2 = '';
+    selectedChar1 = '';
+    selectedChar2 = '';
+    document.getElementById('btn-p1').innerHTML = '<span class="dropdown-placeholder">Choisir un joueur...</span>';
+    document.getElementById('btn-p2').innerHTML = '<span class="dropdown-placeholder">Choisir un joueur...</span>';
+    document.getElementById('btn-c1').innerHTML = '<span class="dropdown-placeholder">Choisir un perso...</span>';
+    document.getElementById('btn-c2').innerHTML = '<span class="dropdown-placeholder">Choisir un perso...</span>';
+    setStocks(1, 3);
+    setStocks(2, 0);
+
+    switchSmashTab('classement');
+  }
+
+  // Annulation du dernier match et restauration complète des stats & ELO
+  function requestUndoLastMatch() {
+    const matches = smashState.matches || [];
+    if (matches.length === 0) {
+      return showToast('Aucun match à annuler', true);
+    }
+
+    const last = matches[matches.length - 1];
+    openConfirmModal(
+      'Annuler le dernier match ?',
+      `Supprimer ${last.player1} (${last.stocks1}) vs ${last.player2} (${last.stocks2}) et restaurer les points ELO ainsi que le bilan des joueurs ?`,
+      undoLastMatch
+    );
+  }
+
+  function undoLastMatch() {
+    const matches = smashState.matches || [];
+    if (matches.length === 0) return;
+
+    const last = matches.pop();
+    const p1 = smashState.players[last.player1];
+    const p2 = smashState.players[last.player2];
+
+    if (p1) {
+      p1.elo -= last.eloChange1;
+      if (Array.isArray(p1.history) && p1.history.length > 1) {
+        p1.history.pop();
+      }
+      if (last.winner === last.player1) {
+        p1.wins = Math.max(0, (p1.wins || 0) - 1);
+      } else {
+        p1.losses = Math.max(0, (p1.losses || 0) - 1);
+      }
+    }
+
+    if (p2) {
+      p2.elo -= last.eloChange2;
+      if (Array.isArray(p2.history) && p2.history.length > 1) {
+        p2.history.pop();
+      }
+      if (last.winner === last.player2) {
+        p2.wins = Math.max(0, (p2.wins || 0) - 1);
+      } else {
+        p2.losses = Math.max(0, (p2.losses || 0) - 1);
+      }
+    }
+
+    saveSmashData();
+    showToast(`↩️ Dernier match annulé (${last.player1} vs ${last.player2})`);
+  }
+
+  // Calcul du classement de compétition standard avec égalités (ex: #1, #1, #3 ou #3, #3, #5)
+  function computeRankedPlayers() {
+    const sorted = Object.values(smashState.players || {}).sort((a, b) => {
+      if (b.elo !== a.elo) return b.elo - a.elo;
+      const wrA = ((a.wins || 0) + (a.losses || 0)) > 0 ? (a.wins || 0) / ((a.wins || 0) + (a.losses || 0)) : 0;
+      const wrB = ((b.wins || 0) + (b.losses || 0)) > 0 ? (b.wins || 0) / ((b.wins || 0) + (b.losses || 0)) : 0;
+      if (wrB !== wrA) return wrB - wrA;
+      return (a.name || '').localeCompare(b.name || '', 'fr');
+    });
+
+    const eloCounts = {};
+    sorted.forEach(p => {
+      eloCounts[p.elo] = (eloCounts[p.elo] || 0) + 1;
+    });
+
+    let currentRank = 1;
+    return sorted.map((player, index) => {
+      if (index > 0 && player.elo < sorted[index - 1].elo) {
+        currentRank = index + 1;
+      }
+      return {
+        player,
+        rank: currentRank,
+        isTied: eloCounts[player.elo] > 1
+      };
+    });
+  }
+
+  function renderSmashLeaderboard() {
+    const container = document.getElementById('smash-leaderboard');
+    const podiumContainer = document.getElementById('podium-container');
+    const rankedList = computeRankedPlayers();
+
+    if (rankedList.length >= 3) {
+      const medalByRank = { 1: '👑', 2: '🥈', 3: '🥉' };
+      const podiumOrder = [
+        rankedList[1],
+        rankedList[0],
+        rankedList[2]
+      ];
+      podiumContainer.innerHTML = podiumOrder.map((entry, slotIdx) => {
+        const visualSlot = slotIdx === 1 ? 1 : slotIdx === 0 ? 2 : 3;
+        const effectiveRank = entry.rank <= 3 ? entry.rank : visualSlot;
+        const medal = medalByRank[entry.rank] || '🏅';
+        const escaped = entry.player.name.replace(/'/g, "\\'");
+        return `
+          <div class="podium-card rank-${effectiveRank}" onclick="goToProfile('${escaped}')">
+            <span class="podium-crown">${medal}</span>
+            <div class="podium-rank-tag">#${entry.rank}${entry.isTied ? ' • Égalité' : ''}</div>
+            ${getPlayerAvatarHtml(entry.player.name, 'podium-avatar')}
+            <div class="podium-name">${entry.player.name}</div>
+            <div class="podium-elo">${entry.player.elo} ELO</div>
+            <div class="podium-record">${entry.player.wins || 0}V - ${entry.player.losses || 0}D</div>
+          </div>
+        `;
+      }).join('');
+    } else {
+      podiumContainer.innerHTML = '';
+    }
+
+    container.innerHTML = rankedList.map(({ player: p, rank, isTied }) => {
+      const trend = p.history && p.history.length > 1 ? p.elo - p.history[p.history.length - 2] : 0;
+      const total = (p.wins || 0) + (p.losses || 0);
+      const wr = total > 0 ? Math.round(((p.wins || 0) / total) * 100) : 0;
+      const rankClass = rank === 1 ? 'top-1' : rank === 2 ? 'top-2' : rank === 3 ? 'top-3' : '';
+      const escaped = p.name.replace(/'/g, "\\'");
+
+      return `<tr onclick="goToProfile('${escaped}')">
+        <td class="rank-num ${rankClass}">#${rank}${isTied ? '<span class="tie-pill">EX ÆQUO</span>' : ''}</td>
+        <td>
+          <div class="player-cell">
+            ${getPlayerAvatarHtml(p.name, 'avatar-sm')}
+            <strong>${p.name}</strong>
+          </div>
+        </td>
+        <td><span class="elo-badge">${p.elo}</span></td>
+        <td style="font-size:13px;">
+          <span style="color:var(--accent-green); font-weight:600;">${p.wins || 0}V</span>
+          <span style="color:var(--text-muted);"> / </span>
+          <span style="color:#ff6b63; font-weight:600;">${p.losses || 0}D</span>
+        </td>
+        <td>
+          <div style="font-size:12px; font-weight:600;">${wr}%</div>
+          <div class="winrate-bar-wrap"><div class="winrate-bar-fill" style="width:${wr}%"></div></div>
+        </td>
+        <td class="${trend > 0 ? 'trend-up' : trend < 0 ? 'trend-down' : 'trend-flat'}">
+          ${trend > 0 ? `▲ +${trend}` : trend < 0 ? `▼ ${trend}` : '—'}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function goToProfile(playerName) {
+    switchSmashTab('joueurs');
+    openPlayerProfile(playerName);
+  }
+
+  function renderMatchHistory() {
+    const container = document.getElementById('matches-list');
+    const undoBtn = document.getElementById('btn-undo-last-match');
+    const matches = smashState.matches || [];
+
+    if (undoBtn) {
+      undoBtn.disabled = matches.length === 0;
+    }
+
+    if (matches.length === 0) {
+      container.innerHTML = '<div class="card-l empty-state">Aucun match enregistré pour le moment. À vos manettes ! 🎮</div>';
+      return;
+    }
+
+    container.innerHTML = matches.slice().reverse().map((match, idx) => {
+      const isWinner1 = match.winner === match.player1;
+      const matchNumber = matches.length - idx;
+      const isLatest = idx === 0;
+
+      return `
+        <div class="match-card" style="${isLatest ? 'border-color: rgba(255, 149, 0, 0.35);' : ''}">
+          <div class="match-header">
+            <span class="match-tag">MATCH #${matchNumber}${isLatest ? ' • DERNIER' : ''}</span>
+            <span>📅 ${match.date}</span>
+          </div>
+          <div class="match-players">
+            <div class="match-side ${isWinner1 ? 'winner' : ''}">
+              ${getCharIconHtml(match.char1, 48)}
+              <div class="match-details">
+                <div class="player-name ${isWinner1 ? 'match-winner-text' : 'match-loser-text'}">
+                  ${match.player1} ${isWinner1 ? '👑' : ''}
+                </div>
+                <div class="char-subtitle">${match.char1}</div>
+                <span class="elo-delta ${match.eloChange1 >= 0 ? 'elo-gain' : 'elo-loss'}">
+                  ${match.eloChange1 >= 0 ? '+' : ''}${match.eloChange1} ELO
+                </span>
+              </div>
+            </div>
+
+            <div class="match-score-box">
+              <span class="score-pill ${isWinner1 ? 'win' : 'lose'}">${match.stocks1}</span>
+              <span style="font-family:'Russo One'; color:var(--text-muted); font-size:12px;">VS</span>
+              <span class="score-pill ${!isWinner1 ? 'win' : 'lose'}">${match.stocks2}</span>
+            </div>
+
+            <div class="match-side right ${!isWinner1 ? 'winner' : ''}">
+              ${getCharIconHtml(match.char2, 48)}
+              <div class="match-details">
+                <div class="player-name ${!isWinner1 ? 'match-winner-text' : 'match-loser-text'}">
+                  ${!isWinner1 ? '👑 ' : ''}${match.player2}
+                </div>
+                <div class="char-subtitle">${match.char2}</div>
+                <span class="elo-delta ${match.eloChange2 >= 0 ? 'elo-gain' : 'elo-loss'}">
+                  ${match.eloChange2 >= 0 ? '+' : ''}${match.eloChange2} ELO
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function addNewPlayer() {
+    const input = document.getElementById('new-player-name');
+    const name = input.value.trim();
+    if (!name) return showToast('Veuillez entrer un pseudo', true);
+    if (smashState.players[name]) return showToast('Ce joueur existe déjà', true);
+
+    smashState.players[name] = { name, elo: 1000, wins: 0, losses: 0, history: [1000] };
+    saveSmashData();
+    input.value = '';
+    showToast(`${name} a rejoint l'arène !`);
+  }
+
+  function deletePlayer(name) {
+    openConfirmModal(
+      `Supprimer ${name} ?`,
+      `Voulez-vous vraiment retirer ${name} de la ligue ?`,
+      () => {
+        delete smashState.players[name];
+        saveSmashData();
+        showToast(`${name} a été retiré.`);
+      }
+    );
+  }
+
+  function renderPlayerGrid() {
+    document.getElementById('add-player-card').style.display = 'block';
+    const grid = document.getElementById('player-list-grid');
+    grid.className = 'players-grid';
+
+    const rankedPlayers = computeRankedPlayers();
+    grid.innerHTML = rankedPlayers.map(({ player: p, rank, isTied }) => {
+      const escaped = p.name.replace(/'/g, "\\'");
+      return `
+        <div class="player-card" onclick='openPlayerProfile("${escaped}")'>
+          <div style="position:relative; display:inline-block;">
+            ${getPlayerAvatarHtml(p.name, 'player-card-avatar')}
+            <button type="button" class="avatar-upload-badge" title="Changer l'image de ${p.name}"
+                    onclick="event.stopPropagation(); triggerPlayerAvatarUpload('${escaped}')">📷</button>
+          </div>
+          <div class="player-card-name">${p.name}</div>
+          <div class="player-card-elo">#${rank}${isTied ? ' (Ex æquo)' : ''} • ${p.elo} PTS</div>
+          <div class="player-card-stats">${p.wins || 0} Victoires • ${p.losses || 0} Défaites</div>
+          <div class="player-card-actions">
+            <button type="button" class="btn-photo" onclick="event.stopPropagation(); triggerPlayerAvatarUpload('${escaped}')">📷 Photo</button>
+            <button type="button" class="btn-delete" onclick="event.stopPropagation(); deletePlayer('${escaped}')">Supprimer</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function buildEloChartSvg(history) {
+    if (!history || history.length < 2) {
+      return '<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:12px;">Pas encore assez de matchs pour tracer la courbe ELO.</div>';
+    }
+    const width = 600;
+    const height = 130;
+    const pad = 20;
+    const min = Math.min(...history) - 15;
+    const max = Math.max(...history) + 15;
+    const range = max - min || 1;
+
+    const points = history.map((val, i) => {
+      const x = pad + (i / (history.length - 1)) * (width - pad * 2);
+      const y = height - pad - ((val - min) / range) * (height - pad * 2);
+      return `${x},${y}`;
+    }).join(' ');
+
+    return `
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px; font-weight:600; text-transform:uppercase;">Évolution de l'ELO (${history.length - 1} matchs)</div>
+      <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:130px; overflow:visible;">
+        <defs>
+          <linearGradient id="eloLine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#0a84ff"/>
+            <stop offset="100%" stop-color="#ff9500"/>
+          </linearGradient>
+        </defs>
+        <polyline fill="none" stroke="url(#eloLine)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
+      </svg>
+    `;
+  }
+
+  function openPlayerProfile(playerName) {
+    const player = smashState.players[playerName];
+    if (!player) return;
+
+    document.getElementById('add-player-card').style.display = 'none';
+    const matches = smashState.matches || [];
+    const playerMatches = matches.filter(m => m.player1 === playerName || m.player2 === playerName);
+    const totalMatches = playerMatches.length;
+    const winrate = totalMatches > 0 ? Math.round(((player.wins || 0) / totalMatches) * 100) : 0;
+
+    const charStats = {};
+    playerMatches.forEach(m => {
+      const isP1 = m.player1 === playerName;
+      const char = isP1 ? m.char1 : m.char2;
+      const won = m.winner === playerName;
+      if (!charStats[char]) charStats[char] = { played: 0, wins: 0 };
+      charStats[char].played++;
+      if (won) charStats[char].wins++;
+    });
+
+    const charList = Object.entries(charStats)
+      .sort((a, b) => b[1].played - a[1].played)
+      .map(([char, stats]) => {
+        const charWinrate = Math.round((stats.wins / stats.played) * 100);
+        return `
+          <div class="profile-char-item">
+            <div class="profile-char-left">
+              ${getCharIconHtml(char, 38)}
+              <span>${char}</span>
+            </div>
+            <div style="text-align:right; font-size:13px;">
+              <strong>${stats.played}</strong> ${stats.played > 1 ? 'matchs' : 'match'} •
+              <span style="color:${charWinrate >= 50 ? 'var(--accent-green)' : 'var(--text-muted)'}; font-weight:700;">${charWinrate}% WR</span>
+            </div>
+          </div>`;
+      }).join('');
+
+    const grid = document.getElementById('player-list-grid');
+    grid.className = '';
+    const escaped = playerName.replace(/'/g, "\\'");
+    const rankedEntry = computeRankedPlayers().find(r => r.player.name === playerName);
+    const rankLabel = rankedEntry ? `#${rankedEntry.rank}${rankedEntry.isTied ? ' (Ex æquo)' : ''}` : '';
+    const isCustomAvatar = hasCustomPlayerAvatar(playerName);
+
+    grid.innerHTML = `
+      <div class="card-l">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+          <button class="btn-secondary" onclick="renderPlayerGrid()">← Retour aux joueurs</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-photo" style="padding:8px 14px;" onclick="triggerPlayerAvatarUpload('${escaped}')">📷 Changer la photo</button>
+            ${isCustomAvatar ? `<button type="button" class="btn-secondary" onclick="resetPlayerAvatar('${escaped}')">↩️ Photo par défaut</button>` : ''}
+          </div>
+        </div>
+
+        <div class="profile-banner">
+          <div style="position:relative; display:inline-block;">
+            ${getPlayerAvatarHtml(playerName, 'profile-avatar-lg')}
+            <button type="button" class="avatar-upload-badge" style="width:34px; height:34px; font-size:15px;" title="Importer une nouvelle photo"
+                    onclick="triggerPlayerAvatarUpload('${escaped}')">📷</button>
+          </div>
+          <div class="profile-title-block">
+            <h2>${playerName}</h2>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span class="elo-badge" style="font-size:15px;">${player.elo} pts ELO</span>
+              ${rankLabel ? `<span class="match-tag" style="font-size:13px;">Rang ${rankLabel}</span>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-kpis">
+          <div class="kpi-box">
+            <div class="kpi-value">${totalMatches}</div>
+            <div class="kpi-label">Matchs joués</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-value" style="color:var(--accent-green);">${player.wins || 0}</div>
+            <div class="kpi-label">Victoires</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-value" style="color:#ff6b63;">${player.losses || 0}</div>
+            <div class="kpi-label">Défaites</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-value" style="color:var(--accent-orange);">${winrate}%</div>
+            <div class="kpi-label">Winrate</div>
+          </div>
+        </div>
+
+        <div class="elo-chart-box">
+          ${buildEloChartSvg(player.history)}
+        </div>
+
+        <div class="card-title" style="font-size:15px; margin-bottom:14px;">🎮 Personnages joués</div>
+        ${charList || '<div style="color:var(--text-muted); font-size:14px;">Aucun match joué pour le moment.</div>'}
+      </div>
+    `;
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.dropdown-container')) {
+      closeAllDropdowns();
+    }
+  });
+
+  initializeSmashData();
+</script>
+
+</body>
+</html>
