@@ -1318,13 +1318,13 @@
       gap: 10px;
     }
 
-    .preview-card {
+    .smashquest-card {
       padding: 0;
       overflow: hidden;
       background: linear-gradient(145deg, rgba(28, 35, 51, 0.96), rgba(15, 19, 29, 0.98));
     }
 
-    .preview-header {
+    .smashquest-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1333,23 +1333,23 @@
       border-bottom: 1px solid var(--border-subtle);
     }
 
-    .preview-heading {
+    .smashquest-heading {
       display: flex;
       flex-direction: column;
       gap: 7px;
     }
 
-    .preview-heading .card-title {
+    .smashquest-heading .card-title {
       margin: 0;
     }
 
-    .preview-description {
+    .smashquest-description {
       color: var(--text-muted);
       font-size: 13px;
       line-height: 1.5;
     }
 
-    .preview-open-link {
+    .smashquest-open-link {
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -1365,17 +1365,17 @@
       transition: background 0.2s ease, border-color 0.2s ease;
     }
 
-    .preview-open-link:hover {
+    .smashquest-open-link:hover {
       background: rgba(255, 255, 255, 0.1);
       border-color: rgba(255, 255, 255, 0.24);
     }
 
-    .preview-browser {
+    .smashquest-browser {
       padding: 12px;
       background: rgba(5, 7, 12, 0.5);
     }
 
-    .preview-browser-bar {
+    .smashquest-browser-bar {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -1386,22 +1386,22 @@
       background: #111621;
     }
 
-    .preview-browser-dots {
+    .smashquest-browser-dots {
       display: flex;
       gap: 5px;
     }
 
-    .preview-browser-dots span {
+    .smashquest-browser-dots span {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: #ff5f57;
     }
 
-    .preview-browser-dots span:nth-child(2) { background: #febc2e; }
-    .preview-browser-dots span:nth-child(3) { background: #28c840; }
+    .smashquest-browser-dots span:nth-child(2) { background: #febc2e; }
+    .smashquest-browser-dots span:nth-child(3) { background: #28c840; }
 
-    .preview-url {
+    .smashquest-url {
       overflow: hidden;
       color: var(--text-muted);
       font-size: 12px;
@@ -1409,25 +1409,25 @@
       white-space: nowrap;
     }
 
-    .preview-frame {
+    .smashquest-frame {
       display: block;
       width: 100%;
-      height: clamp(560px, 76vh, 900px);
+      height: clamp(520px, 72vh, 860px);
       border: 1px solid var(--border-subtle);
       border-radius: 0 0 10px 10px;
       background: var(--bg-deep);
     }
 
     @media (max-width: 600px) {
-      .preview-header {
+      .smashquest-header {
         align-items: flex-start;
         flex-direction: column;
         padding: 20px;
       }
 
-      .preview-frame {
+      .smashquest-frame {
         height: 68vh;
-        min-height: 520px;
+        min-height: 480px;
       }
     }
   </style>
@@ -1452,7 +1452,6 @@
         <button class="tab-l" data-tab="match" onclick="switchSmashTab('match')">⚔️ Nouveau Match</button>
         <button class="tab-l" data-tab="historique" onclick="switchSmashTab('historique')">📜 Historique</button>
         <button class="tab-l" data-tab="joueurs" onclick="switchSmashTab('joueurs')">👥 Joueurs</button>
-        <button class="tab-l" data-tab="apercu" onclick="switchSmashTab('apercu')">✨ Aperçu</button>
       </nav>
     </div>
 
@@ -1580,6 +1579,30 @@
           </div>
         </div>
 
+        <section id="smashquest-panel" class="card-l smashquest-card" aria-label="Défis SmashQuest" hidden>
+          <div class="smashquest-header">
+            <div class="smashquest-heading">
+              <h2 class="card-title">✨ SmashQuest</h2>
+              <p class="smashquest-description">Lancez un défi SmashQuest après avoir choisi les deux personnages. Le mini-jeu conserve sa propre sélection.</p>
+            </div>
+            <a class="smashquest-open-link" href="https://mkmnr.github.io/SmashQuest/" target="_blank" rel="noopener noreferrer">
+              Ouvrir dans un nouvel onglet <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <div class="smashquest-browser">
+            <div class="smashquest-browser-bar" aria-hidden="true">
+              <div class="smashquest-browser-dots"><span></span><span></span><span></span></div>
+              <span class="smashquest-url">mkmnr.github.io/SmashQuest</span>
+            </div>
+            <iframe
+              id="smashquest-frame"
+              class="smashquest-frame"
+              title="Mini-jeu SmashQuest"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        </section>
+
         <button class="btn-smash btn-full" onclick="saveSmashMatch()">🔥 Valider le résultat du match</button>
       </div>
       <div style="text-align:center;"><div class="sync-status" id="sync-status-match"></div></div>
@@ -1613,31 +1636,6 @@
       <div style="text-align:center;"><div class="sync-status" id="sync-status-joueurs"></div></div>
     </div>
 
-    <section id="p-apercu" class="page-l" aria-label="Aperçu du site Smash">
-      <div class="card-l preview-card">
-        <div class="preview-header">
-          <div class="preview-heading">
-            <h2 class="card-title">✨ La ligue, en un coup d’œil</h2>
-            <p class="preview-description">Explorez le site Smash directement depuis l’arène.</p>
-          </div>
-          <a class="preview-open-link" href="https://mkmnr.github.io/Smash/" target="_blank" rel="noopener noreferrer">
-            Ouvrir dans un nouvel onglet <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-        <div class="preview-browser">
-          <div class="preview-browser-bar" aria-hidden="true">
-            <div class="preview-browser-dots"><span></span><span></span><span></span></div>
-            <span class="preview-url">mkmnr.github.io/Smash</span>
-          </div>
-          <iframe
-            class="preview-frame"
-            src="https://mkmnr.github.io/Smash/"
-            title="Aperçu du site Smash"
-            loading="lazy"
-            referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        </div>
-      </div>
-    </section>
   </div>
 </div>
 
@@ -2380,6 +2378,20 @@
     if (charSlot === 'c1') selectedChar1 = name;
     else selectedChar2 = name;
     closeAllDropdowns();
+    updateSmashQuestPanel();
+  }
+
+  function updateSmashQuestPanel() {
+    const panel = document.getElementById('smashquest-panel');
+    const frame = document.getElementById('smashquest-frame');
+    const hasBothCharacters = Boolean(selectedChar1 && selectedChar2);
+    panel.hidden = !hasBothCharacters;
+
+    if (hasBothCharacters) {
+      frame.src = 'https://mkmnr.github.io/SmashQuest/';
+    } else if (frame.getAttribute('src')) {
+      frame.src = 'about:blank';
+    }
   }
 
   // Choix aléatoire d'un personnage avec animation de dé
@@ -2470,6 +2482,7 @@
     selectedPlayer2 = '';
     selectedChar1 = '';
     selectedChar2 = '';
+    updateSmashQuestPanel();
     document.getElementById('btn-p1').innerHTML = '<span class="dropdown-placeholder">Choisir un joueur...</span>';
     document.getElementById('btn-p2').innerHTML = '<span class="dropdown-placeholder">Choisir un joueur...</span>';
     document.getElementById('btn-c1').innerHTML = '<span class="dropdown-placeholder">Choisir un perso...</span>';
