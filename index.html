@@ -1317,6 +1317,119 @@
       justify-content: flex-end;
       gap: 10px;
     }
+
+    .preview-card {
+      padding: 0;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(28, 35, 51, 0.96), rgba(15, 19, 29, 0.98));
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .preview-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .preview-heading .card-title {
+      margin: 0;
+    }
+
+    .preview-description {
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .preview-open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .preview-open-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .preview-browser {
+      padding: 12px;
+      background: rgba(5, 7, 12, 0.5);
+    }
+
+    .preview-browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-subtle);
+      border-bottom: 0;
+      border-radius: 12px 12px 0 0;
+      background: #111621;
+    }
+
+    .preview-browser-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .preview-browser-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff5f57;
+    }
+
+    .preview-browser-dots span:nth-child(2) { background: #febc2e; }
+    .preview-browser-dots span:nth-child(3) { background: #28c840; }
+
+    .preview-url {
+      overflow: hidden;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-frame {
+      display: block;
+      width: 100%;
+      height: clamp(560px, 76vh, 900px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0 0 10px 10px;
+      background: var(--bg-deep);
+    }
+
+    @media (max-width: 600px) {
+      .preview-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 20px;
+      }
+
+      .preview-frame {
+        height: 68vh;
+        min-height: 520px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1339,6 +1452,7 @@
         <button class="tab-l" data-tab="match" onclick="switchSmashTab('match')">⚔️ Nouveau Match</button>
         <button class="tab-l" data-tab="historique" onclick="switchSmashTab('historique')">📜 Historique</button>
         <button class="tab-l" data-tab="joueurs" onclick="switchSmashTab('joueurs')">👥 Joueurs</button>
+        <button class="tab-l" data-tab="apercu" onclick="switchSmashTab('apercu')">✨ Aperçu</button>
       </nav>
     </div>
 
@@ -1498,6 +1612,32 @@
       <div id="player-list-grid" class="players-grid"></div>
       <div style="text-align:center;"><div class="sync-status" id="sync-status-joueurs"></div></div>
     </div>
+
+    <section id="p-apercu" class="page-l" aria-label="Aperçu du site Smash">
+      <div class="card-l preview-card">
+        <div class="preview-header">
+          <div class="preview-heading">
+            <h2 class="card-title">✨ La ligue, en un coup d’œil</h2>
+            <p class="preview-description">Explorez le site Smash directement depuis l’arène.</p>
+          </div>
+          <a class="preview-open-link" href="https://mkmnr.github.io/Smash/" target="_blank" rel="noopener noreferrer">
+            Ouvrir dans un nouvel onglet <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <div class="preview-browser">
+          <div class="preview-browser-bar" aria-hidden="true">
+            <div class="preview-browser-dots"><span></span><span></span><span></span></div>
+            <span class="preview-url">mkmnr.github.io/Smash</span>
+          </div>
+          <iframe
+            class="preview-frame"
+            src="https://mkmnr.github.io/Smash/"
+            title="Aperçu du site Smash"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+      </div>
+    </section>
   </div>
 </div>
 
