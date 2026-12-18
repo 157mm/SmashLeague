@@ -1317,6 +1317,119 @@
       justify-content: flex-end;
       gap: 10px;
     }
+
+    .smashquest-card {
+      padding: 0;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(28, 35, 51, 0.96), rgba(15, 19, 29, 0.98));
+    }
+
+    .smashquest-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .smashquest-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .smashquest-heading .card-title {
+      margin: 0;
+    }
+
+    .smashquest-description {
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .smashquest-open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .smashquest-open-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .smashquest-browser {
+      padding: 12px;
+      background: rgba(5, 7, 12, 0.5);
+    }
+
+    .smashquest-browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-subtle);
+      border-bottom: 0;
+      border-radius: 12px 12px 0 0;
+      background: #111621;
+    }
+
+    .smashquest-browser-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .smashquest-browser-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff5f57;
+    }
+
+    .smashquest-browser-dots span:nth-child(2) { background: #febc2e; }
+    .smashquest-browser-dots span:nth-child(3) { background: #28c840; }
+
+    .smashquest-url {
+      overflow: hidden;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .smashquest-frame {
+      display: block;
+      width: 100%;
+      height: clamp(520px, 72vh, 860px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0 0 10px 10px;
+      background: var(--bg-deep);
+    }
+
+    @media (max-width: 600px) {
+      .smashquest-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 20px;
+      }
+
+      .smashquest-frame {
+        height: 68vh;
+        min-height: 480px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1466,6 +1579,30 @@
           </div>
         </div>
 
+        <section id="smashquest-panel" class="card-l smashquest-card" aria-label="Défis SmashQuest" hidden>
+          <div class="smashquest-header">
+            <div class="smashquest-heading">
+              <h2 class="card-title">✨ SmashQuest</h2>
+              <p class="smashquest-description">Lancez un défi SmashQuest après avoir choisi les deux personnages. Le mini-jeu conserve sa propre sélection.</p>
+            </div>
+            <a class="smashquest-open-link" href="https://mkmnr.github.io/SmashQuest/" target="_blank" rel="noopener noreferrer">
+              Ouvrir dans un nouvel onglet <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <div class="smashquest-browser">
+            <div class="smashquest-browser-bar" aria-hidden="true">
+              <div class="smashquest-browser-dots"><span></span><span></span><span></span></div>
+              <span class="smashquest-url">mkmnr.github.io/SmashQuest</span>
+            </div>
+            <iframe
+              id="smashquest-frame"
+              class="smashquest-frame"
+              title="Mini-jeu SmashQuest"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        </section>
+
         <button class="btn-smash btn-full" onclick="saveSmashMatch()">🔥 Valider le résultat du match</button>
       </div>
       <div style="text-align:center;"><div class="sync-status" id="sync-status-match"></div></div>
@@ -1498,6 +1635,7 @@
       <div id="player-list-grid" class="players-grid"></div>
       <div style="text-align:center;"><div class="sync-status" id="sync-status-joueurs"></div></div>
     </div>
+
   </div>
 </div>
 
@@ -2240,6 +2378,20 @@
     if (charSlot === 'c1') selectedChar1 = name;
     else selectedChar2 = name;
     closeAllDropdowns();
+    updateSmashQuestPanel();
+  }
+
+  function updateSmashQuestPanel() {
+    const panel = document.getElementById('smashquest-panel');
+    const frame = document.getElementById('smashquest-frame');
+    const hasBothCharacters = Boolean(selectedChar1 && selectedChar2);
+    panel.hidden = !hasBothCharacters;
+
+    if (hasBothCharacters) {
+      frame.src = 'https://mkmnr.github.io/SmashQuest/';
+    } else if (frame.getAttribute('src')) {
+      frame.src = 'about:blank';
+    }
   }
 
   // Choix aléatoire d'un personnage avec animation de dé
@@ -2330,6 +2482,7 @@
     selectedPlayer2 = '';
     selectedChar1 = '';
     selectedChar2 = '';
+    updateSmashQuestPanel();
     document.getElementById('btn-p1').innerHTML = '<span class="dropdown-placeholder">Choisir un joueur...</span>';
     document.getElementById('btn-p2').innerHTML = '<span class="dropdown-placeholder">Choisir un joueur...</span>';
     document.getElementById('btn-c1').innerHTML = '<span class="dropdown-placeholder">Choisir un perso...</span>';
